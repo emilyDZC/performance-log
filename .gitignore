@@ -1,0 +1,19 @@
+node_modules
+
+client/node_modules
+client/dist/
+
+server/node_modules
+server/performances.db
+server/*.db
+
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
