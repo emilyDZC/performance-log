@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden">
+  <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden flex flex-col">
     <!-- Card Header -->
     <div class="bg-gradient-to-r from-teal-500 to-teal-600 text-white p-4">
       <h3 class="font-bold text-lg mb-1">{{ performance.orchestra }}</h3>
@@ -44,18 +44,14 @@
     </div>
 
     <!-- Card Footer - Actions -->
-    <div class="px-4 py-3 bg-gray-50 border-t border-gray-100 flex gap-2">
-      <button 
+    <div class="mt-auto px-4 py-3 bg-gray-50 border-t border-gray-100 flex justify-end">
+      <button
         @click="$emit('edit', performance)"
-        class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-medium py-2 px-4 rounded transition duration-200"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-teal-600 hover:bg-teal-700 text-white transition duration-200"
+        title="Edit"
+        aria-label="Edit performance"
       >
-        Edit
-      </button>
-      <button 
-        @click="$emit('delete', performance.id)"
-        class="flex-1 bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded transition duration-200"
-      >
-        Delete
+        ✎
       </button>
     </div>
   </div>

@@ -35,6 +35,7 @@
         v-if="showForm"
         :performance="selectedPerformance"
         @save="savePerformance"
+        @delete="deletePerformance"
         @cancel="closeForm"
       />
 

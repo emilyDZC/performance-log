@@ -20,7 +20,6 @@
         :key="performance.id"
         :performance="performance"
         @edit="$emit('edit', performance)"
-        @delete="$emit('delete', performance.id)"
       />
     </div>
   </div>
@@ -34,5 +33,5 @@ defineProps({
   loading: Boolean
 })
 
-defineEmits(['edit', 'delete'])
+defineEmits(['edit'])
 </script>

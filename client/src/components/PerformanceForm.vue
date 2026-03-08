@@ -129,19 +129,29 @@
         </div>
 
         <!-- Form Actions -->
-        <div class="flex gap-3 pt-4">
+        <div class="flex flex-col sm:flex-row gap-3 pt-4">
           <button 
             type="submit"
             class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200"
           >
             {{ isEdit ? 'Update Performance' : 'Save Performance' }}
           </button>
+
           <button 
             type="button"
             @click="$emit('cancel')"
             class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-3 px-6 rounded-lg transition duration-200"
           >
             Cancel
+          </button>
+
+          <button
+            v-if="isEdit"
+            type="button"
+            @click="handleDelete"
+            class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-200"
+          >
+            Delete
           </button>
         </div>
       </form>
@@ -156,7 +166,13 @@ const props = defineProps({
   performance: Object
 })
 
-const emit = defineEmits(['save', 'cancel'])
+const emit = defineEmits(['save', 'cancel', 'delete'])
+
+const handleDelete = () => {
+  if (!form.value.id) return
+  if (!confirm('Are you sure you want to delete this performance?')) return
+  emit('delete', form.value.id)
+}
 
 const isEdit = computed(() => !!props.performance)
 
