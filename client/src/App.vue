@@ -55,7 +55,8 @@ import { ref, onMounted } from 'vue'
 import PerformanceList from './components/PerformanceList.vue'
 import PerformanceForm from './components/PerformanceForm.vue'
 
-const API_URL = 'http://localhost:3000/api'
+const API_URL = import.meta.env.VITE_API_URL
+// const API_URL = 'http://localhost:3000/api'
 
 const performances = ref([])
 const loading = ref(false)
