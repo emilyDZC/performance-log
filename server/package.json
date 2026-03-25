@@ -1,6 +1,7 @@
 {
   "name": "performance-log-server",
   "version": "1.0.0",
+  "type": "module",
   "description": "Backend server for orchestra performance logging",
   "main": "index.js",
   "scripts": {

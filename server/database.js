@@ -1,111 +1,121 @@
-const sqlite3 = require('sqlite3').verbose();
-const path = require('path');
+import pg from "pg";
+const { Pool } = pg;
 
-const dbPath = path.join(__dirname, 'performances.db');
-const db = new sqlite3.Database(dbPath);
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false },
+});
 
 // Initialize database
-db.serialize(() => {
-  db.run(`
-    CREATE TABLE IF NOT EXISTS performances (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      orchestra TEXT NOT NULL,
-      venue TEXT NOT NULL,
-      music TEXT NOT NULL,
-      conductor TEXT NOT NULL,
-      soloist TEXT,
-      notes TEXT,
-      date TEXT NOT NULL,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
+const init = async () => {
+  await pool.query(`
+    create table if not exists performances (
+      id bigserial primary key,
+      orchestra text not null,
+      venue text not null,
+      music jsonb not null,
+      conductor text not null,
+      soloist text,
+      notes text,
+      date date not null,
+      created_at timestamptz not null default now()
+    );
   `);
+};
+
+init().catch((err) => {
+  console.error("DB init failed:", err);
 });
 
 // Get all performances
-const getAllPerformances = () => {
-  return new Promise((resolve, reject) => {
-    db.all('SELECT * FROM performances ORDER BY date DESC', (err, rows) => {
-      if (err) reject(err);
-      else {
-        // Parse music JSON for each performance
-        const performances = rows.map(row => ({
-          ...row,
-          music: JSON.parse(row.music)
-        }));
-        resolve(performances);
-      }
-    });
-  });
+export const getAllPerformances = async () => {
+  const { rows } = await pool.query(
+    `select id, orchestra, venue, music, conductor, soloist, notes,
+            to_char(date, 'YYYY-MM-DD') as date,
+            created_at
+     from performances
+     order by date desc, id desc`
+  );
+
+  return rows.map((row) => ({
+    ...row,
+    music: typeof row.music === "string" ? JSON.parse(row.music) : row.music,
+  }));
 };
 
 // Get single performance
-const getPerformanceById = (id) => {
-  return new Promise((resolve, reject) => {
-    db.get('SELECT * FROM performances WHERE id = ?', [id], (err, row) => {
-      if (err) reject(err);
-      else if (row) {
-        resolve({
-          ...row,
-          music: JSON.parse(row.music)
-        });
-      } else {
-        resolve(null);
-      }
-    });
-  });
+export const getPerformanceById = async (id) => {
+  const { rows } = await pool.query(
+    `select id, orchestra, venue, music, conductor, soloist, notes,
+            to_char(date, 'YYYY-MM-DD') as date,
+            created_at
+     from performances
+     where id = $1`,
+    [id]
+  );
+
+  if (rows.length === 0) return null;
+
+  const row = rows[0];
+  return {
+    ...row,
+    music: typeof row.music === "string" ? JSON.parse(row.music) : row.music,
+  };
 };
 
 // Create performance
-const createPerformance = (performance) => {
-  return new Promise((resolve, reject) => {
-    const { orchestra, venue, music, conductor, soloist, notes, date } = performance;
-    const musicJson = JSON.stringify(music);
-    
-    db.run(
-      `INSERT INTO performances (orchestra, venue, music, conductor, soloist, notes, date) 
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [orchestra, venue, musicJson, conductor, soloist || null, notes || null, date],
-      function(err) {
-        if (err) reject(err);
-        else resolve({ id: this.lastID });
-      }
-    );
-  });
+export const createPerformance = async (performance) => {
+  const { orchestra, venue, music, conductor, soloist, notes, date } = performance;
+
+  const { rows } = await pool.query(
+    `insert into performances (orchestra, venue, music, conductor, soloist, notes, date)
+     values ($1, $2, $3::jsonb, $4, $5, $6, $7::date)
+     returning id`,
+    [
+      orchestra,
+      venue,
+      JSON.stringify(music),
+      conductor,
+      soloist ?? null,
+      notes ?? null,
+      date,
+    ]
+  );
+
+  return { id: rows[0].id };
 };
 
 // Update performance
-const updatePerformance = (id, performance) => {
-  return new Promise((resolve, reject) => {
-    const { orchestra, venue, music, conductor, soloist, notes, date } = performance;
-    const musicJson = JSON.stringify(music);
-    
-    db.run(
-      `UPDATE performances 
-       SET orchestra = ?, venue = ?, music = ?, conductor = ?, soloist = ?, notes = ?, date = ?
-       WHERE id = ?`,
-      [orchestra, venue, musicJson, conductor, soloist || null, notes || null, date, id],
-      function(err) {
-        if (err) reject(err);
-        else resolve({ changes: this.changes });
-      }
-    );
-  });
+export const updatePerformance = async (id, performance) => {
+  const { orchestra, venue, music, conductor, soloist, notes, date } = performance;
+
+  const result = await pool.query(
+    `update performances
+     set orchestra = $1,
+         venue = $2,
+         music = $3::jsonb,
+         conductor = $4,
+         soloist = $5,
+         notes = $6,
+         date = $7::date
+     where id = $8`,
+    [
+      orchestra,
+      venue,
+      JSON.stringify(music),
+      conductor,
+      soloist ?? null,
+      notes ?? null,
+      date,
+      id,
+    ]
+  );
+
+  return { changes: result.rowCount };
 };
 
 // Delete performance
-const deletePerformance = (id) => {
-  return new Promise((resolve, reject) => {
-    db.run('DELETE FROM performances WHERE id = ?', [id], function(err) {
-      if (err) reject(err);
-      else resolve({ changes: this.changes });
-    });
-  });
-};
-
-module.exports = {
-  getAllPerformances,
-  getPerformanceById,
-  createPerformance,
-  updatePerformance,
-  deletePerformance
+export const deletePerformance = async (id) => {
+  const result = await pool.query(`delete from performances where id = $1`, [id]);
+  return { changes: result.rowCount };
 };
