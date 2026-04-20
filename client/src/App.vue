@@ -3,7 +3,7 @@
     <!-- Header -->
     <header class="bg-teal-600 text-white shadow-lg">
       <div class="container mx-auto px-4 py-6">
-        <h1 class="text-3xl font-bold">🎻 Orchestra Performance Log</h1>
+        <h1 class="text-3xl font-bold">🎻 Performance Log</h1>
         <p class="text-teal-100 mt-1">Track your musical journey</p>
       </div>
     </header>
